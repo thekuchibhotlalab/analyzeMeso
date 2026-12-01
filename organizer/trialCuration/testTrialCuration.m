@@ -260,8 +260,8 @@ function testManualPoolGroupedByStimulusAction(testCase)
 [T,S,cfg]=fixture();
 cfg.conditionDef=cfg.conditionDef(1:4);
 for k=1:4
-    cfg.conditionDef(k).dayLabels="T2E"; % Deliberately does not match metadata.
-    cfg.conditionDef(k).taskLabels="ignored";
+    cfg.conditionDef(k).dayLabels=[]; % Empty labels accept all labels in the pool.
+    cfg.conditionDef(k).taskLabels=[];
 end
 T.RT(:)=99;
 pool=[8 1 7 2 6 3 5 4 1]; % Unsorted and duplicated; rows 9:12 must stay excluded.
@@ -283,6 +283,20 @@ for k=1:4
     verifyEqual(testCase,n.neuralSelection(k).trialInfoNeural.sourceTrialRow, ...
         c.selection(k).trials.sourceTrialRow);
 end
+end
+
+function testManualPoolRespectsDayAndTaskLabels(testCase)
+[T,~,~]=fixture();
+T.dayLabel(:)="Int";
+T.taskLabel(3:4)="Int";
+T.dayLabel(9:10)="T1L";
+defs=[fn_trialCondition("T1_S1_L","Int","T1",1,1); ...
+    fn_trialCondition("Int_S1_L","Int","Int",1,1); ...
+    fn_trialCondition("T2_S3_L","Int","T2",3,1)];
+s=fn_selectManualTrials(T,(1:10)',defs,'',true);
+verifyEqual(testCase,s(1).trials.sourceTrialRow,1);
+verifyEqual(testCase,s(2).trials.sourceTrialRow,3);
+verifyEqual(testCase,s(3).trials.sourceTrialRow,[5;7]);
 end
 
 function [T,S,cfg]=fixture()

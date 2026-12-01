@@ -83,11 +83,11 @@ Y=r.embedding; ids=r.pointInfo.conditionIndex; time=r.pointInfo.time(:);
 assert(ismember(size(Y,2),[2 3])&&size(Y,1)==numel(ids)&&numel(time)==numel(ids)&&all(isfinite(time)), ...
     'neuralEmbedding:PointMapping','Embedding rows and finite point times must align.');
 % Use the condition table explicitly, including when replotting older results.
-phase=lower(strtrim(string(r.conditions.learning(ids))));
+phase=strtrim(string(r.conditions.learning(ids)));
 task=upper(strtrim(string(r.conditions.task(ids))));
 action=upper(strtrim(string(r.conditions.action(ids))));
-assert(all(ismember(phase,["e","int"])), 'neuralEmbedding:Learning', ...
-    'conditions.learning must contain E or Int.');
+assert(all(~ismissing(phase)&strlength(phase)>0), 'neuralEmbedding:Learning', ...
+    'conditions.learning must contain nonempty labels.');
 assert(all(ismember(task,["T1","T2"]))&&all(ismember(action,["L","R"])), ...
     'neuralEmbedding:TaskAction','conditions.task must be T1/T2 and action must be L/R.');
 prefix=char(p.prefix);
@@ -110,10 +110,31 @@ if ~p.visible, cleanup=onCleanup(@()close(fig)); end %#ok<NASGU>
 ax1=axes(fig,'Position',[.055 .25 .26 .62],'Tag','learningTime'); hold(ax1,'on');
 ax2=axes(fig,'Position',[.385 .25 .26 .62],'Tag','task'); hold(ax2,'on');
 ax3=axes(fig,'Position',[.715 .25 .26 .62],'Tag','action'); hold(ax3,'on');
-phases=["e","int"]; phases=phases(ismember(phases,phase));
+phases=unique(phase,'stable');
+displayLabels=string(p.learningLabels);
+if isempty(displayLabels), displayLabels=phases; end
+assert(numel(displayLabels)==numel(phases)&&all(~ismissing(displayLabels)&strlength(displayLabels)>0,'all'), ...
+    'neuralEmbedding:LearningLabels','Use one learningLabels name per unique conditions.learning value, in first-appearance order, or [] for automatic names.');
+names=reshape(displayLabels,size(phases));
+phaseColors=lines(numel(phases));
+if ~isempty(p.learningColors)
+    validateattributes(p.learningColors,{'numeric'},{'size',[numel(phases) 3],'real','finite','>=',0,'<=',1});
+    phaseColors=p.learningColors;
+else
+    for k=1:numel(phases)
+        key=phases(k);
+        if strcmpi(key,'L'), key="T1L"; elseif strcmpi(key,'M'), key="T1M"; end
+        try
+            phaseColors(k,:)=multitaskColors(key);
+        catch err
+            if ~strcmp(err.identifier,'multitaskColors:UnknownLabel'), rethrow(err); end
+            % Arbitrary phase names retain distinct categorical fallback colors.
+        end
+    end
+end
 h=gobjects(numel(phases),1);
 for k=1:numel(phases)
-    keep=find(phase==phases(k)); base=multitaskColors(phases(k));
+    keep=find(phase==phases(k)); base=phaseColors(k,:);
     colors=timeShade(base,fraction(keep));
     h(k)=scatterEmbedding(ax1,Y(keep,:),p.pointSize,colors,'filled', ...
         'Tag','learningPoints','UserData',keep);
@@ -125,10 +146,8 @@ for k=1:numel(phases)
     cb=colorbar(keyAx,'southoutside'); cb.Position=[left .12 width .022];
     cb.Ticks=linspace(limits(1),limits(2),3);
     cb.TickLabels=compose('%.2g',cb.Ticks);
-    label='Early (E)'; if phases(k)=="int", label='Interleaved (Int)'; end
-    cb.Label.String=[label ': time (s)'];
+    cb.Label.String=names(k)+": time (s)";
 end
-names=replace(phases,["e","int"],["Early (E)","Interleaved (Int)"]);
 legend(ax1,h,cellstr(names),'Location','northoutside','Orientation','horizontal','Box','off');
 title(ax1,'Learning phase + trial time');
 for kind=1:2

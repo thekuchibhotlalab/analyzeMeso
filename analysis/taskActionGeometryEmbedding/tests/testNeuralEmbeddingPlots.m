@@ -84,12 +84,22 @@ verifyNumElements(t,findall(f,'Type','colorbar'),1);
 verifyTrue(t,all(isfinite(findobj(f,'Tag','learningPoints').CData),'all'));
 end
 function testMissingOrInvalidLearning(t)
-[r,p]=fixture(); r.conditions.learning(:)="unknown";
+[r,p]=fixture(); r.conditions.learning(:)="";
 verifyError(t,@()fn_plotNeuralEmbedding(r,p),'neuralEmbedding:Learning');
 r.conditions.learning=[];
 verifyError(t,@()fn_plotNeuralEmbedding(r,p),'neuralEmbedding:CombinedLabels');
 p.layout='labels'; p.colorBy=["task","action"];
 [figs,~]=fn_plotNeuralEmbedding(r,p); verifyEmpty(t,figs.umap);
+end
+function testCustomPhaseNamesDefaultToConditionLabels(t)
+[r,p]=fixture(); r.conditions.learning=["Late";"Late";"Interleaved";"Interleaved"];
+folder=t.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture); p.savePath=folder.Folder;
+[~,files]=fn_plotNeuralEmbedding(r,p);
+f=openfig([files.umap(1:end-4) '.fig'],'new','invisible'); cleanup=onCleanup(@()close(f)); %#ok<NASGU>
+ax=findobj(f,'Tag','learningTime');
+verifyEqual(t,string(ax.Legend.String(:)),["Late";"Interleaved"]);
+verifyNumElements(t,findall(f,'Type','colorbar'),2);
+verifyNumElements(t,findobj(f,'Tag','learningPoints'),2);
 end
 function [r,p]=fixture()
 [~,p]=fn_neuralEmbeddingConfig(); p.visible=false; p.connectTime=true;

@@ -21,7 +21,7 @@ function [curated,figures] = fn_prepareNeuralData(curated,sessionInfoFile,vararg
 % Runs the usual session ranking/cutoff before extraction; behavioral/RT filters
 % are replaced by the explicit lists. 'TrialNumberField','trialNum' optionally
 % matches values in that column instead of trialInfo row numbers (the default).
-% 'GroupManualTrialsByCondition',true splits a numeric pool by cfg stimulus/action.
+% 'GroupManualTrialsByCondition',true splits a numeric pool by cfg day/task labels and stimulus/action.
 % cfg.neuralField='dffStimChoice' derives the 100-frame composite from existing
 % dffStim/dffChoice arrays without reparsing raw fluorescence. Events at 30/36.
 p=inputParser;

@@ -14,7 +14,7 @@ function [curated,figures] = fn_prepareTrialData(trialInfo,sessionInfoBeh,cfg,va
 % one list per cfg.conditionDef (labels retained). Session/tracking cfg applies.
 % 'TrialNumberField','': use row numbers; set a column name to match IDs instead.
 % 'GroupManualTrialsByCondition',true: split a numeric manual pool by the
-% stimulus/action pairs in cfg.conditionDef; day/task/RT filters remain bypassed.
+% day/task labels and stimulus/action pairs in cfg.conditionDef; RT filters remain bypassed.
 if nargin<3 || isempty(cfg), cfg=fn_defaultTrialSelectionConfig(); end
 p=inputParser;
 addParameter(p,'MakePlot',false,@(x)islogical(x)&&isscalar(x));

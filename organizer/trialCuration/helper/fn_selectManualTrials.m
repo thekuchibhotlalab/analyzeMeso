@@ -1,7 +1,7 @@
 function [selection,conditionDef]=fn_selectManualTrials(trialInfo,trialNumbers,conditionDef,idField,groupByCondition)
 %FN_SELECTMANUALTRIALS Match table rows or explicit IDs, preserving source rows.
 % A vector makes one ManualTrials group; cells correspond to cfg.conditionDef.
-% groupByCondition instead splits a numeric pool by each stimulus/action pair.
+% groupByCondition splits a numeric pool by day/task labels and stimulus/action.
 % Explicit lists replace behavioral/RT filters. Session checks still follow.
 if nargin<5, groupByCondition=false; end
 assert(~groupByCondition||isnumeric(trialNumbers),'trialCuration:ManualTrialNumbers', ...
@@ -52,6 +52,15 @@ for k=1:numel(conditionDef)
         validateattributes(d.stimulus,{'numeric'},{'scalar','real','finite'});
         validateattributes(d.action,{'numeric'},{'scalar','real','finite'});
         mask=mask & trialInfo.stimuli==d.stimulus & trialInfo.action==d.action;
+        for fieldPair={'dayLabels','dayLabel';'taskLabels','taskLabel'}'
+            definitionField=fieldPair{1}; tableField=fieldPair{2};
+            if ~isempty(d.(definitionField))
+                assert(ismember(tableField,trialInfo.Properties.VariableNames), ...
+                    'trialCuration:ManualTrialNumbers','Grouping requires trialInfo.%s.',tableField);
+                mask=mask & ismember(lower(strtrim(string(trialInfo.(tableField)))), ...
+                    lower(strtrim(string(d.(definitionField)))));
+            end
+        end
     end
     T=trialInfo(mask,:);
     T.sourceTrialRow=find(mask);

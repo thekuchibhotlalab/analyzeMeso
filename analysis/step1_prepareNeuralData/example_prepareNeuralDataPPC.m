@@ -45,9 +45,42 @@ for i = 1:length(animals)
     %allTrialsel{i}= allAni{i}.fn_prepareNeuralData(trialSel,'DataPath', putYourDataPath);
 end
 
+%% find only the last day of Interleaved
+cfg = fn_Int_TrialSelectionConfig();
+
+% Separate T1, T2, and Int blocks within Int training days.
+cfg.conditionDef = [
+    fn_trialCondition("T1_S1_L","Int","T1",1,1);
+    fn_trialCondition("T1_S2_R","Int","T1",2,2);
+    fn_trialCondition("T2_S3_L","Int","T2",3,1);
+    fn_trialCondition("T2_S4_R","Int","T2",4,2);
+    fn_trialCondition("Int_S1_L","Int","Int",1,1);
+    fn_trialCondition("Int_S2_R","Int","Int",2,2);
+    fn_trialCondition("Int_S3_L","Int","Int",3,1);
+    fn_trialCondition("Int_S4_R","Int","Int",4,2)
+];
+
+% A single day may contain fewer sessions than the preset's minimum of four.
+cfg.minSessionsPerStage = 1;
+
+allTrialsel = {};
+for i = 1:length(animals)
+    T = allAni{i}.trialInfo;
+    %firstDate = min(T.date(strcmpi(string(T.dayLabel),'Int')));
+    %trialNumbers = find(T.date == firstDate); % All task/day labels on that date
+    lastDate = max(T.date(strcmpi(string(T.dayLabel),'Int')));
+    trialNumbers = find(T.date == lastDate); % All task/day labels on that date
+
+    trialSel = allAni{i}.fn_prepareTrialData(cfg, ...
+        'TrialNumbers',trialNumbers, ...
+        'GroupManualTrialsByCondition',true, ...
+        'MakePlot',true);
+    allTrialsel{i} = allAni{i}.fn_prepareNeuralData(trialSel);
+    %allTrialsel{i}= allAni{i}.fn_prepareNeuralData(trialSel,'DataPath', putYourDataPath);
+end
 
 %% load data accoridng to cfg
-cfg = fn_interleaveTrialSelectionConfig();
+cfg = fn_T2E_T2L_Int_TrialSelectionConfig();
 allTrialsel = {};
 for i = 1:length(animals)
     trialSel = allAni{i}.fn_prepareTrialData(cfg,'MakePlot', true);
@@ -87,9 +120,10 @@ addpath(fullfile(repo,'analysis','taskActionGeometry'));
 intNames = ["Int_S1_L","Int_S2_R","Int_S3_L","Int_S4_R"];
 %intNames = ["T1_S1_L","T1_S2_R","T2_S3_L","T2_S4_R"];
 %intNames = ["T2E_S1_L","T2E_S2_R","T2E_S3_L","T2E_S4_R"];
-
-
 %intNames = ["T1_S1_L","T1_S2_R","T2_S3_L","T2_S4_R","Int_S1_L","Int_S2_R","Int_S3_L","Int_S4_R"];
+
+%intNames = ["T1L_S1_L","T1L_S2_R","T2E_S3_L","T2E_S4_R","T2L_S1_L","T2L_S2_R","T2L_S3_L","T2L_S4_R",...
+%    "Int_S1_L","Int_S2_R","Int_S3_L","Int_S4_R"];
 intAct = cell(4,numel(allTrialsel));
 for a = 1:numel(allTrialsel)
     names = string({allTrialsel{a}.neuralSelection.name});
