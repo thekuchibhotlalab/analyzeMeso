@@ -1,0 +1,15 @@
+[graphify extract] scanning C:\Users\zzhu34\Documents\GitHub\analyzeMeso
+[graphify extract] --code-only: skipping 36 non-code file(s) (20 docs, 0 papers, 16 images) — no LLM extraction
+[graphify extract] found 432 code, 0 docs, 0 papers, 0 images
+[graphify extract] 3 path(s) ignored by ignore rules (pruned directories count once): '.qodo/', 'analysis/.qodo/', 'preprocess/readParseData/.qodo/'
+[graphify extract] Review ignore rules if source is missing; --no-gitignore bypasses VCS ignore rules only; .graphifyignore and --exclude still apply.
+[graphify extract] 43 file(s) not classified (no supported extension or shebang), skipped: .gitignore, Animal.asv, TCA-nonneg_zz177_PPC_spkNorm_stim.mat, TCA-nonneg_zz177_PPC_spkNorm_stim_avg_byStimulusIdentity.mat, TCA_master_2026.asv, TS_UnitTestImage.tif (+37 more)
+[graphify extract] AST extraction on 432 code files...
+  AST cache: 0/432 files served from cache (0%); 44 to extract; 388 without an extractor
+  AST extraction: 44/44 uncached files (100%)
+  warning: 388 file(s) are classified as code but graphify has no AST extractor for their language, so they contributed nothing to the graph: .m (388). Please open an issue to request support for these (#1689).
+  warning: 3 code file(s) yielded no symbols (0.00 MB) — a data file, or source this extractor models no symbols for: pythonPackageRockfish/registration/step1_suite2p/saveFallManual.py, pythonPackageRockfish/registration/step3_elastix+suite2p application/run_elastix_apply.py, pythonPackageRockfish/registration/step3_elastix+suite2p application/run_suite2p_transformation_apply1.py
+[graphify] Deduplicated 1 node(s) (1 exact).
+[graphify extract] wrote C:\Users\zzhu34\Documents\GitHub\analyzeMeso\graphify-out\graph.json: 503 nodes, 1260 edges, 21 communities
+[graphify extract] wrote C:\Users\zzhu34\Documents\GitHub\analyzeMeso\graphify-out\.graphify_analysis.json
+[graphify extract] next: run `graphify cluster-only C:\Users\zzhu34\Documents\GitHub\analyzeMeso` to generate GRAPH_REPORT.md and name communities
